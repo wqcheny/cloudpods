@@ -22,6 +22,7 @@ import (
 	_ "yunion.io/x/onecloud/pkg/keystone/driver/oauth2/bingoiam"
 	_ "yunion.io/x/onecloud/pkg/keystone/driver/oauth2/dingtalk"
 	_ "yunion.io/x/onecloud/pkg/keystone/driver/oauth2/feishu"
+	_ "yunion.io/x/onecloud/pkg/keystone/driver/oauth2/msa"
 	_ "yunion.io/x/onecloud/pkg/keystone/driver/oauth2/qywechat"
 	_ "yunion.io/x/onecloud/pkg/keystone/driver/oauth2/wechat"
 	_ "yunion.io/x/onecloud/pkg/keystone/driver/oidc"

@@ -281,3 +281,7 @@ Cloudpods是一个开源的Golang实现的云原生的融合多云/混合云的�
 ## License
 
 Apache license 2.0，详情请看 [LICENSE](./LICENSE)。
+
+
+
+http://localhost:8080/api/v1/auth/sso/redirect/a47348c9570d4b448cbe3c56d77e7d26?pathAuth=true&path=/dashboard

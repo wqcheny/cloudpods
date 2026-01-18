@@ -307,6 +307,7 @@ func generateRedirectUrl(originUrl *url.URL, stateQs jsonutils.JSONObject, err e
 func processSsoLoginData(body jsonutils.JSONObject, cliIp string, redirectUri string) (mcclient.TokenCredential, error) {
 	var token mcclient.TokenCredential
 	var err error
+	log.Debugf("processSsoLoginData: %s", body)
 	idpDriver, _ := body.GetString("idp_driver")
 	idpId, _ := body.GetString("idp_id")
 	idpState, _ := body.GetString("idp_state")

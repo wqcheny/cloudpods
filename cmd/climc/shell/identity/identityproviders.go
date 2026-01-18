@@ -723,6 +723,7 @@ func init() {
 			Secret: args.Secret,
 		}
 		params := jsonutils.Marshal(args).(*jsonutils.JSONDict)
+
 		params.Add(jsonutils.NewString("oauth2"), "driver")
 		params.Add(jsonutils.NewString(api.IdpTemplateQywechat), "template")
 		params.Add(jsonutils.Marshal(conf), "config", "oauth2")
@@ -734,6 +735,32 @@ func init() {
 		return nil
 	})
 
+	type IdentityProviderCreateMsaOAuth2Options struct {
+		// api.IdentityProviderCreateInput
+		api.SOAuth2IdpConfigOptions
+		// IdentityProviderCreateCommonOptions
+		NAME string `help:"name of identity provider"`
+	}
+	R(&IdentityProviderCreateMsaOAuth2Options{}, "idp-create-msa-oauth2", "Create an identity provider with Msa OAuth2.0", func(s *mcclient.ClientSession, args *IdentityProviderCreateMsaOAuth2Options) error {
+		// conf := api.SOAuth2IdpConfigOptions{
+		// 	AppId:  args.Appid,
+		// 	Secret: args.Secret,
+		// }
+		params := jsonutils.NewDict()
+		params.Add(jsonutils.NewString(args.NAME), "name")
+		params.Add(jsonutils.NewString("oauth2"), "driver")
+		params.Add(jsonutils.NewString(api.IdpTemplateMsaIAM), "template")
+		params.Update(jsonutils.Marshal(args))
+		params.Add(jsonutils.Marshal(args.SOAuth2IdpConfigOptions), "config", "oauth2")
+		// params.Add(jsonutils.NewString(args.AuthUrl), "auth_url")
+		
+		idp, err := modules.IdentityProviders.Create(s, params)
+		if err != nil {
+			return err
+		}
+		printObject(idp)
+		return nil
+	})
 	type IdpGetRedirectUriOptions struct {
 		ID string `help:"id or name of idp to query" json:"-"`
 

@@ -16,6 +16,7 @@ package oauth2
 
 import (
 	"context"
+	"log"
 
 	"yunion.io/x/jsonutils"
 	"yunion.io/x/pkg/errors"
@@ -49,7 +50,10 @@ func (self *SOAuth2DriverClass) GetDefaultIconUri(tmpName string) string {
 		return "https://open.weixin.qq.com/zh_CN/htmledition/res/assets/res-design-download/icon64_appwx_logo.png"
 	case api.IdpTemplateQywechat:
 		return "http://yunioniso.oss-cn-beijing.aliyuncs.com/icons/qywechat_logo.png"
+	// case api.IdpTemplateMsaIAM:
+	// 	return "http://yunioniso.oss-cn-beijing.aliyuncs.com/icons/qywechat_logo.png"
 	}
+	
 	return "https://st.fbk.eu/sites/st.fbk.eu/files/styles/threshold-1382/public/oauth2-logo.jpg"
 }
 
@@ -73,6 +77,7 @@ func (self *SOAuth2DriverClass) ValidateConfig(ctx context.Context, userCred mcc
 	conf := api.SOAuth2IdpConfigOptions{}
 	confJson := jsonutils.Marshal(tconf[api.IdentityDriverOAuth2])
 	err := confJson.Unmarshal(&conf)
+
 	if err != nil {
 		return tconf, errors.Wrap(err, "unmarshal config")
 	}
@@ -82,18 +87,26 @@ func (self *SOAuth2DriverClass) ValidateConfig(ctx context.Context, userCred mcc
 	if len(conf.Secret) == 0 {
 		return tconf, errors.Wrap(httperrors.ErrInputParameter, "empty secret")
 	}
+	log.Printf("check +++++++CheckUniqueness++++++++ ")
+
 	// validate uniqueness
 	unique, err := models.IdentityProviderManager.CheckUniqueness(idpId, domainId, api.IdentityDriverOAuth2, template, api.IdentityDriverOAuth2, "app_id", jsonutils.NewString(conf.AppId))
 	if err != nil {
 		return tconf, errors.Wrap(err, "IdentityProviderManager.CheckUniqueness")
 	}
+	log.Printf("check +++++++++++++++ ")
+
 	if !unique {
 		return tconf, errors.Wrapf(httperrors.ErrDuplicateResource, "app_id %s has been registered", conf.AppId)
 	}
+	log.Printf("check findDriverFactory for %s", template)
 	factory := findDriverFactory(template)
+	log.Printf("find driver factory for %s", template)
 	if factory == nil {
 		return nil, errors.Wrapf(httperrors.ErrNotSupported, "template %s not supported", template)
 	}
+	log.Printf("+++++++++++++++++++++")
+
 	err = factory.ValidateConfig(conf)
 	if err != nil {
 		return nil, errors.Wrap(err, "factory.ValidateConfig")
